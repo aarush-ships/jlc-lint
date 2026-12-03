@@ -1,0 +1,13 @@
+Designator,Value,Footprint,LCSC Part #,Qty,Side
+"U1",ESP32-S3,RF_Module:ESP32-S3-WROOM-1,C2913202,1,Top
+"U2",AMS1117-3.3,Package_TO_SOT_SMD:SOT-223-3_TabPin2,C6186,1,Top
+"J1",USB-C,Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12,C165948,1,Top
+"R1,R2",10k,Resistor_SMD:R_0402_1005Metric,C100234,2,Top
+"R3,R4",5.1k,Resistor_SMD:R_0603_1608Metric,C105678,2,Top
+"R5",10k,Resistor_SMD:R_0201_0603Metric,C965555,1,Top
+"C1,C2,C3",100nF,Capacitor_SMD:C_0402_1005Metric,C209876,3,Top
+"C4",100nF,Capacitor_SMD:C_0402_1005Metric,C1525,1,Top
+"C5",100nF,Capacitor_SMD:C_0402_1005Metric,C1525,1,Top
+"U3",SHT40,Sensor_Humidity:Sensirion_DFN-4,C512345,1,Top
+"D1",LED_RED,LED_SMD:LED_0603_1608Metric,C2286,1,Top
+"SW1",SW_PUSH,Button_Switch_SMD:SW_SPST_PTS645,,1,Top

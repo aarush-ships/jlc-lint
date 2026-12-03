@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jlc-lint"
+version = "0.1.0"
+description = "KiCad-to-JLCPCB Economic PCBA pre-flight cost linter CLI"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Aarush Gupta" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/aarush-ships/jlc-lint"
+Repository = "https://github.com/aarush-ships/jlc-lint"
+
+[project.scripts]
+jlc-lint = "jlc_lint.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["jlc_lint*"]
+
+[tool.setuptools.package-data]
+jlc_lint = ["data/*.json"]
