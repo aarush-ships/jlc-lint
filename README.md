@@ -10,7 +10,6 @@
   <a href="#install"><img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-zero-1D4ED8?style=flat-square"></a>
   <a href="#usage"><img alt="KiCad" src="https://img.shields.io/badge/works%20with-KiCad-1D4ED8?style=flat-square"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1D4ED8?style=flat-square"></a>
-  <a href="https://github.com/aarush-ships/jlc-lint/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/aarush-ships/jlc-lint?color=1D4ED8&style=flat-square"></a>
 </p>
 
 <p align="center"><a href="#install">Install</a> · <a href="#usage">Usage</a> · <a href="#rule-codes">Rule codes</a> · <a href="#github-actions">CI setup</a></p>
