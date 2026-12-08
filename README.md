@@ -1,4 +1,21 @@
-# jlc-lint
+<p align="center"><img src="docs/logo.svg" width="112" height="112" alt="jlc-lint logo"></p>
+
+<h1 align="center">jlc-lint</h1>
+
+<p align="center"><strong>Catch JLCPCB Economic PCBA cost traps in your KiCad BOM before you check out.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/aarush-ships/jlc-lint/actions/workflows/ci.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/aarush-ships/jlc-lint/ci.yml?branch=main&color=1D4ED8&style=flat-square&label=build"></a>
+  <a href="https://www.python.org/"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-1D4ED8?style=flat-square"></a>
+  <a href="#install"><img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-zero-1D4ED8?style=flat-square"></a>
+  <a href="#usage"><img alt="KiCad" src="https://img.shields.io/badge/works%20with-KiCad-1D4ED8?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1D4ED8?style=flat-square"></a>
+  <a href="https://github.com/aarush-ships/jlc-lint/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/aarush-ships/jlc-lint?color=1D4ED8&style=flat-square"></a>
+</p>
+
+<p align="center"><a href="#install">Install</a> · <a href="#usage">Usage</a> · <a href="#rule-codes">Rule codes</a> · <a href="#github-actions">CI setup</a></p>
+
+---
 
 Standalone, zero-dependency Python CLI linter that audits KiCad BOMs (`.csv`) and schematics (`.kicad_sch`) against **JLCPCB Economic PCBA** rules before checkout.
 
