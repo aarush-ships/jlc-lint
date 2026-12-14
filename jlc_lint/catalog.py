@@ -27,7 +27,7 @@ class Part:
 
 _PKG_RE = re.compile(r"\b(01005|0201|0402|0603|0805|1206|1210|2010|2512)\b")
 _RES_RE = re.compile(
-    r"^\s*(\d+(?:\.\d+)?)\s*([rRkKmMgG])?(?:\s*(\d+))?\s*(?:ohm|ohms|Ω)?\s*$",
+    r"^\s*(\d+(?:\.\d+)?)\s*(meg|[rRkKmMgG])?(?:\s*(\d+))?\s*(?:ohm|ohms|Ω)?\s*$",
     re.IGNORECASE,
 )
 _CAP_RE = re.compile(
@@ -35,7 +35,9 @@ _CAP_RE = re.compile(
     re.IGNORECASE,
 )
 
-_RES_MULT = {"": 1.0, "r": 1.0, "k": 1e3, "m": 1e6, "g": 1e9}
+# Case matters for resistors: "m" is milli (10m = 10 milliohm shunt) and "M" is mega.
+# "meg" (any case, SPICE style) is also mega.
+_RES_MULT = {"": 1.0, "r": 1.0, "R": 1.0, "k": 1e3, "K": 1e3, "m": 1e-3, "M": 1e6, "g": 1e9, "G": 1e9}
 _CAP_MULT = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "μ": 1e-6, "m": 1e-3}
 
 
@@ -58,7 +60,9 @@ def parse_resistance(raw: str) -> float | None:
     m = _RES_RE.match(token)
     if not m:
         return None
-    num_s, mult_s, frac_s = m.group(1), (m.group(2) or "").lower(), m.group(3)
+    num_s, mult_s, frac_s = m.group(1), (m.group(2) or ""), m.group(3)
+    if mult_s.lower() == "meg":
+        mult_s = "M"
     val = float(f"{num_s}.{frac_s}") if (frac_s and "." not in num_s) else float(num_s)
     return val * _RES_MULT[mult_s]
 

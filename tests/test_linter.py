@@ -16,6 +16,16 @@ class TestJlcLint(unittest.TestCase):
     def setUp(self) -> None:
         self.cat = Catalog.load()
 
+    def test_resistance_units_are_case_sensitive(self) -> None:
+        from jlc_lint.catalog import parse_resistance
+        self.assertAlmostEqual(parse_resistance("10m"), 0.01)      # 10 milliohm shunt
+        self.assertAlmostEqual(parse_resistance("2m2"), 0.0022)
+        self.assertEqual(parse_resistance("1M"), 1e6)
+        self.assertEqual(parse_resistance("1Meg"), 1e6)
+        self.assertEqual(parse_resistance("4k7"), 4700.0)
+        self.assertEqual(parse_resistance("4K7"), 4700.0)
+        self.assertEqual(parse_resistance("100R"), 100.0)
+
     def test_sample_bom_catches_all_traps(self) -> None:
         items = parse_bom(ROOT / "examples" / "sample_bom.csv")
         res = lint_bom("sample_bom.csv", items, self.cat)
