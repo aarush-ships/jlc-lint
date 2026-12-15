@@ -179,14 +179,18 @@ def _parse_sexpr(text: str) -> list:
 
 
 def _find_instance_ref(node: list) -> str:
-    for child in node:
+    # Iterative depth-first search: hostile schematics can nest thousands of levels deep.
+    stack = [iter(node)]
+    while stack:
+        child = next(stack[-1], None)
+        if child is None:
+            stack.pop()
+            continue
         if not isinstance(child, list) or not child:
             continue
         if child[0] == "reference" and len(child) >= 2 and isinstance(child[1], str):
             return child[1]
-        found = _find_instance_ref(child)
-        if found:
-            return found
+        stack.append(iter(child))
     return ""
 
 
