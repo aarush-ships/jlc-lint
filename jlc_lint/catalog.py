@@ -53,8 +53,17 @@ def normalize_package(raw: str) -> str:
     return s.upper()
 
 
+_NUM_SPACE_UNIT = re.compile(r"^(\d+(?:\.\d+)?)\s+(?=[a-zA-ZΩµμ])")
+
+
+def _first_token(raw: str) -> str:
+    """Return the value token, keeping a unit written after a space ("10 kΩ", "100 nF")."""
+    s = _NUM_SPACE_UNIT.sub(r"\1", raw.strip())
+    return s.split()[0] if s else ""
+
+
 def parse_resistance(raw: str) -> float | None:
-    token = raw.strip().split()[0] if raw.strip() else ""
+    token = _first_token(raw)
     if not token:
         return None
     m = _RES_RE.match(token)
@@ -68,7 +77,7 @@ def parse_resistance(raw: str) -> float | None:
 
 
 def parse_capacitance(raw: str) -> float | None:
-    token = raw.strip().split()[0] if raw.strip() else ""
+    token = _first_token(raw)
     if not token:
         return None
     m = _CAP_RE.match(token)

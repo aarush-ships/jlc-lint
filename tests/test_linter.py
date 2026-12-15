@@ -26,6 +26,15 @@ class TestJlcLint(unittest.TestCase):
         self.assertEqual(parse_resistance("4K7"), 4700.0)
         self.assertEqual(parse_resistance("100R"), 100.0)
 
+    def test_unit_after_a_space_is_kept(self) -> None:
+        from jlc_lint.catalog import parse_capacitance, parse_resistance
+        self.assertAlmostEqual(parse_resistance("10 mohm"), 0.01)
+        self.assertEqual(parse_resistance("10 MΩ"), 1e7)
+        self.assertEqual(parse_resistance("10 kΩ"), 1e4)
+        self.assertAlmostEqual(parse_resistance("10m 1%"), 0.01)
+        self.assertAlmostEqual(parse_capacitance("100 nF"), 1e-7)
+        self.assertEqual(parse_resistance("470"), 470.0)
+
     def test_sample_bom_catches_all_traps(self) -> None:
         items = parse_bom(ROOT / "examples" / "sample_bom.csv")
         res = lint_bom("sample_bom.csv", items, self.cat)
