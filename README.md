@@ -39,7 +39,20 @@ jlc-lint check hardware/main.kicad_sch --fail-on-error --format markdown
 
 # Use a full local SQLite parts catalog (yaqwsx/jlcparts or CDFER schema)
 jlc-lint check bom.csv --db jlcpcb-parts.sqlite
+
+# Refresh a local SQLite cache from an http(s) feed (capped at 1 GiB by default)
+jlc-lint sync https://example.com/jlcpcb-parts.csv -o jlcpcb-catalog.sqlite --max-bytes 500000000
 ```
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Lint ran; nothing tripped `--fail-on-error` / `--strict` |
+| `1` | Lint ran and the BOM failed (`--fail-on-error` or `--strict`) |
+| `2` | jlc-lint could not run: missing or unreadable input, bad catalog, blocked or failed `sync` |
+
+`sync` only accepts `http://` and `https://` URLs, refuses hosts (and redirects) that resolve to link-local / cloud metadata addresses such as `169.254.169.254`, and only replaces the existing cache once the new one loads cleanly. LAN and localhost mirrors still work.
 
 ## Rule Codes
 

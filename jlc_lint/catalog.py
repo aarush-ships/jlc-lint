@@ -3,11 +3,28 @@ from __future__ import annotations
 import csv
 from dataclasses import asdict, dataclass
 import io
+import ipaddress
 import json
+import os
 from pathlib import Path
 import re
+import socket
 import sqlite3
+import tempfile
+import urllib.error
+import urllib.parse
 import urllib.request
+
+# Default cap on a downloaded feed. The full jlcparts SQLite cache is a few hundred MB,
+# so this leaves headroom while stopping a hostile or broken server from exhausting memory.
+DEFAULT_MAX_FEED_BYTES = 1024 * 1024 * 1024
+
+# Cloud/link-local metadata endpoints stay blocked for every feed URL, LAN mirrors included.
+_BLOCKED_NETS = (
+    ipaddress.ip_network("169.254.0.0/16"),
+    ipaddress.ip_network("fe80::/10"),
+    ipaddress.ip_network("fd00:ec2::254/128"),
+)
 
 
 @dataclass
@@ -298,7 +315,10 @@ def _infer_value_from_desc(desc: str) -> str:
 
 
 def write_sqlite_catalog(parts: list[Part], dest: Path) -> int:
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    return _atomic_replace(dest, lambda tmp: _write_sqlite(parts, tmp))
+
+
+def _write_sqlite(parts: list[Part], dest: Path) -> int:
     if dest.exists():
         dest.unlink()
     conn = sqlite3.connect(str(dest))
@@ -349,21 +369,86 @@ def init_sample_db(dest: Path) -> int:
     return len(cat)
 
 
-def sync_catalog(url: str, dest: Path, timeout: int = 30) -> int:
-    req = urllib.request.Request(url, headers={"User-Agent": "jlc-lint/0.1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = resp.read()
+def _is_blocked_ip(raw: str) -> bool:
+    ip = ipaddress.ip_address(raw.split("%", 1)[0])
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return any(ip in net for net in _BLOCKED_NETS)
 
+
+def _check_feed_url(url: str) -> None:
+    """Allow only http(s) feeds whose host does not resolve to a metadata/link-local address."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme.lower() not in {"http", "https"}:
+        raise ValueError(f"Unsupported feed URL scheme {parts.scheme!r}: only http and https are allowed")
+    host = parts.hostname
+    if not host:
+        raise ValueError(f"Feed URL has no host: {url}")
+    try:
+        infos = socket.getaddrinfo(host, parts.port or (443 if parts.scheme.lower() == "https" else 80))
+    except socket.gaierror as exc:
+        raise ValueError(f"Cannot resolve feed host {host!r}: {exc}") from exc
+    for info in infos:
+        if _is_blocked_ip(info[4][0]):
+            raise ValueError(f"Feed host {host!r} resolves to blocked link-local/metadata address {info[4][0]}")
+
+
+class _CheckedRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        _check_feed_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _download(url: str, timeout: int, max_bytes: int) -> bytes:
+    _check_feed_url(url)
+    opener = urllib.request.build_opener(_CheckedRedirectHandler())
+    req = urllib.request.Request(url, headers={"User-Agent": "jlc-lint/0.1.0"})
+    with opener.open(req, timeout=timeout) as resp:
+        chunks: list[bytes] = []
+        total = 0
+        while True:
+            chunk = resp.read(1024 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            if total > max_bytes:
+                raise ValueError(f"Feed exceeds the {max_bytes:,}-byte limit (raise it with --max-bytes)")
+            chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _atomic_replace(dest: Path, build) -> int:
+    """Build the catalog in a temp file next to dest and only replace dest once it loads cleanly."""
     dest.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest.name}.", suffix=".sqlite.tmp", dir=dest.parent)
+    os.close(fd)
+    tmp = Path(tmp_name)
+    try:
+        build(tmp)
+        n = len(Catalog._load_sqlite(tmp))
+        os.replace(tmp, dest)
+        return n
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def sync_catalog(url: str, dest: Path, timeout: int = 30, max_bytes: int = DEFAULT_MAX_FEED_BYTES) -> int:
+    data = _download(url, timeout, max_bytes)
+
     if data[:16].startswith(b"SQLite format 3"):
-        dest.write_bytes(data)
-        return len(Catalog.load(dest))
+        return _atomic_replace(dest, lambda tmp: tmp.write_bytes(data))
 
     text = data.decode("utf-8-sig")
+    parts = _parse_feed_text(text)
+    return _atomic_replace(dest, lambda tmp: _write_sqlite(parts, tmp))
+
+
+def _parse_feed_text(text: str) -> list[Part]:
     if text.lstrip().startswith(("{", "[")):
         raw = json.loads(text)
         rows = raw["parts"] if isinstance(raw, dict) else raw
-        parts = [
+        return [
             Part(
                 lcsc=str(r["lcsc"]).upper(),
                 category=str(r.get("category", "")),
@@ -379,7 +464,6 @@ def sync_catalog(url: str, dest: Path, timeout: int = 30) -> int:
             )
             for r in rows
         ]
-        return write_sqlite_catalog(parts, dest)
 
     reader = csv.DictReader(io.StringIO(text))
     parts = []
@@ -407,4 +491,4 @@ def sync_catalog(url: str, dest: Path, timeout: int = 30) -> int:
                 description=desc,
             )
         )
-    return write_sqlite_catalog(parts, dest)
+    return parts
