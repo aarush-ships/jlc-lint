@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jlc-lint — KiCad BOM linter for JLCPCB Economic PCBA</title>
+<meta name="description" content="Catch JLCPCB Economic PCBA cost traps in your KiCad BOM before checkout. Run the real linter in your browser or as a zero-dependency Python CLI.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="jlc-lint — KiCad BOM linter for JLCPCB Economic PCBA">
+<meta property="og:description" content="Catch JLCPCB Economic PCBA cost traps in your KiCad BOM before checkout. Run the real linter in your browser or as a zero-dependency Python CLI.">
+<meta property="og:url" content="https://aarush-ships.github.io/jlc-lint/">
+
+<meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121210" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://aarush-ships.github.io/jlc-lint/">
+<link rel="icon" href="./logo.svg">
+<link rel="preload" href="./fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(){try{var t=localStorage.getItem('theme')}catch(e){}if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
+<link rel="stylesheet" href="./style.css">
+<style>
+.tool{border-top:1px solid var(--line);padding-top:var(--s6);display:grid;gap:var(--s4)}
+.field{display:grid;gap:var(--s2)}
+.field label{font-weight:500;font-size:.9375rem}
+.grid2{display:grid;gap:var(--s4)}@media(min-width:560px){.grid2{grid-template-columns:1fr 1fr}}
+input[type=file],select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:var(--s2);max-width:100%;width:100%}
+input[type=file]::file-selector-button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:4px;padding:6px 12px;margin-right:var(--s3);cursor:pointer}
+.btn{cursor:pointer;font-family:inherit;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions.tight{margin-top:0}
+.out{min-height:160px;white-space:pre;font-size:.8125rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="back" href="https://aarush-ships.github.io/"><span class="long">← aarush-ships.github.io</span><span class="short">← Home</span></a>
+<span class="name">jlc-lint</span>
+<span class="spacer"></span>
+<a class="gh" href="https://github.com/aarush-ships/jlc-lint">GitHub</a>
+<button class="toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap">
+<h1>jlc-lint</h1>
+<p class="lede">Catch JLCPCB Economic PCBA cost traps in your KiCad BOM before you check out.</p>
+<p class="sub">One accidental <code>0201</code> resistor or double-sided placement silently bumps an order from Economic to Standard PCBA, and every unoptimised Extended passive adds a $3.00 feeder fee. jlc-lint flags those and suggests in-stock Basic/Preferred swaps.</p>
+<div class="actions">
+<a class="btn primary" href="#try">Try it in the browser</a>
+<a class="btn" href="https://github.com/aarush-ships/jlc-lint">View on GitHub</a>
+</div></div></section>
+<section id="try"><div class="wrap"><h2>Try it</h2><p>Pick a KiCad BOM <code>.csv</code> or a <code>.kicad_sch</code> schematic, or run the sample BOM from the repo. The real <code>jlc_lint</code> Python package runs here through <a href="https://pyodide.org">Pyodide</a>. Your files are read in this tab and never uploaded.</p>
+<div class="tool">
+<div class="field"><label for="bom">BOM or schematic</label><input id="bom" type="file" accept=".csv,.kicad_sch,text/csv"><span id="chosen" class="muted small mono"></span></div>
+<div class="field"><label for="db">Parts catalog <span class="muted">(optional, <code>--db</code>)</span></label><input id="db" type="file" accept=".json,.sqlite,.sqlite3,.db"></div>
+<div class="grid2">
+<div class="field"><label for="fmt">Format</label><select id="fmt"><option value="text">text</option><option value="markdown">markdown</option><option value="json">json</option></select></div>
+<div class="field"><label for="gate">Gate</label><select id="gate"><option value="">none</option><option value="--fail-on-error">--fail-on-error</option><option value="--strict">--strict</option></select></div>
+</div>
+<div class="actions tight"><button id="run" class="btn primary" type="button" disabled>Run jlc-lint</button><button id="sample" class="btn" type="button">Run the sample BOM</button></div>
+<p id="status" class="muted small mono" role="status" aria-live="polite">Python loads when you press run.</p>
+<pre id="out" class="out" aria-label="jlc-lint output" tabindex="0"></pre>
+<p class="note">Without a catalog file, results use the 35-part sample catalog bundled with jlc-lint, so stock and Basic/Extended tiers are only known for those parts. For real orders, pass a full catalog with <code>--db</code> (for example a <a href="https://github.com/yaqwsx/jlcparts">yaqwsx/jlcparts</a> SQLite file).</p>
+</div></div></section>
+<section id="rules"><div class="wrap"><h2>What it checks</h2><dl class="rows"><div class="row"><dt>E001</dt><dd>ERROR · A Standard Only part, <code>0201</code>/<code>01005</code> or BGA that silently forces Standard PCBA (+$17 setup)</dd></div><div class="row"><dt>E002</dt><dd>ERROR · Double-sided SMD placement (top and bottom) that disqualifies Economic PCBA</dd></div><div class="row"><dt>E003</dt><dd>ERROR · BOM over JLCPCB's 300-line Economic PCBA cap</dd></div><div class="row"><dt>W001</dt><dd>WARN · Extended part (+$3.00 feeder fee), with drop-in Basic/Preferred swap suggestions</dd></div><div class="row"><dt>W002</dt><dd>WARN · Same LCSC part number split across several BOM rows (triggers the JLCPCB untick bug)</dd></div><div class="row"><dt>W003</dt><dd>WARN · Out-of-stock or low-stock part (under 100 pcs)</dd></div><div class="row"><dt>W004</dt><dd>WARN · Missing LCSC part number on an active (non-DNP) component</dd></div></dl></div></section>
+<section id="install"><div class="wrap"><h2>Install the CLI</h2><p>Python 3.10+ standard library only. There are no tagged releases yet, so install from source.</p><pre><code><span class="p">$ </span>git clone https://github.com/aarush-ships/jlc-lint.git
+<span class="p">$ </span>cd jlc-lint
+<span class="p">$ </span>pip install -e .</code></pre><p class="term-label">Usage</p><pre><code><span class="c"># Audit a KiCad BOM CSV with the bundled offline catalog</span>
+<span class="p">$ </span>jlc-lint check examples/sample_bom.csv
+<span class="c"># Audit a schematic and fail CI on Economic PCBA disqualifiers</span>
+<span class="p">$ </span>jlc-lint check hardware/main.kicad_sch --fail-on-error --format markdown
+<span class="c"># Use a full local SQLite parts catalog</span>
+<span class="p">$ </span>jlc-lint check bom.csv --db jlcpcb-parts.sqlite</code></pre><dl class="rows"><div class="row"><dt>0</dt><dd>Lint ran; nothing tripped <code>--fail-on-error</code> / <code>--strict</code></dd></div><div class="row"><dt>1</dt><dd>Lint ran and the BOM failed</dd></div><div class="row"><dt>2</dt><dd>jlc-lint could not run: missing or unreadable input, bad catalog, or failed <code>sync</code></dd></div></dl></div></section>
+</main>
+<footer><div class="wrap">
+<span>jlc-lint by Aarush Gupta</span>
+<a href="https://github.com/aarush-ships/jlc-lint">Source on GitHub</a>
+<a href="https://aarush-ships.github.io/">aarush-ships.github.io</a>
+<a href="mailto:hello.aarush.ships@gmail.com">hello.aarush.ships@gmail.com</a>
+</div></footer>
+<script src="./theme.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

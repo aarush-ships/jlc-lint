@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="jlc-lint logo">
+  <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
+  <path d="M196 96 V140 M256 96 V140 M316 96 V140 M196 372 V416 M256 372 V416 M316 372 V416 M96 196 H140 M96 256 H140 M96 316 H140 M372 196 H416 M372 256 H416 M372 316 H416" stroke="#111315" stroke-width="22" stroke-linecap="round"/>
+  <rect x="140" y="140" width="232" height="232" rx="36" fill="#1D4ED8"/>
+  <path d="M200 260 L240 300 L316 216" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
